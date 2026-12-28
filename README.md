@@ -1,8 +1,8 @@
 # Impulso · Rutinas de gimnasio
 
-**[Descargar la aplicación](https://github.com/AgustinBerna/rutinas-gimnasio/raw/refs/heads/main/index.html)** con la sesión de GitHub iniciada. También podés abrir [index.html](index.html) en GitHub y elegir **Download raw file**.
+**[Abrir Impulso en GitHub Pages](https://agustinberna.github.io/rutinas-gimnasio/)** desde el celular o la computadora. No hace falta iniciar sesión. Compartí ese enlace para que cada persona pueda usar su propia agenda.
 
-Abrí el archivo descargado en Chrome, Edge o Firefox. Guardalo siempre en la misma carpeta. Funciona sin conexión, sin instalar dependencias y sin activar GitHub Pages.
+También podés [descargar la aplicación](https://github.com/AgustinBerna/rutinas-gimnasio/raw/refs/heads/main/index.html) y abrirla sin conexión. Para pasar de la versión descargada a la web, exportá los registros de cada modo e importalos desde **Copias de seguridad** en la web.
 
 ## Cómo usarla
 
