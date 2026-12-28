@@ -76,6 +76,8 @@ dialog{border:none;border-radius:19px;width:min(490px,94%);max-height:85dvh;over
 .mini{width:70px;height:58px;flex:none;background:#f5f7f6;border-radius:9px;padding:3px}summary:has(.mini){padding-block:10px}summary>div{min-width:0}.guide .pair{overflow:hidden}
 @media(max-width:560px){.mini{width:55px;height:49px}summary:has(.mini){gap:8px;padding-inline:10px}summary:has(.mini) .num{width:27px;font-size:13px}.caption{align-items:center}.pair{align-items:start}}
 @media(max-width:355px){summary:has(.mini) .num{display:none}}
+.diagram:has(+.stretchTime){margin-bottom:0}.stretchTime{display:flex;margin:3px auto 13px}.item+.diagram .caption{padding-bottom:7px}
+.jumpstretch{width:100%;background:white;border:1px solid var(--line);color:var(--deep);justify-content:flex-start;margin:0 0 12px;padding:11px 14px;border-radius:12px}.jumpstretch .ic:last-child{margin-left:auto;transform:rotate(90deg)}details[data-fold="suave_"]{scroll-margin-top:12px}
 </style>
 </head>
 <body>
@@ -149,6 +151,11 @@ const mobility=[['ankle','Tobillos','8 por lado','Frente a una pared, acercá la
 const stretches=[['gastroc','Gemelos','30 s por pierna','Apoyá las manos en una pared, llevá un pie atrás y mantené el talón en el piso con la rodilla estirada.'],['soleus','Sóleo','30 s por pierna','En la misma posición, flexioná un poco la rodilla trasera sin despegar el talón.'],['quad','Cuádriceps','30 s por pierna','De pie, sostené el tobillo detrás del cuerpo. Rodillas juntas y pelvis neutra.'],['ham','Isquiotibiales','30 s por pierna','Apoyá el talón delante, con rodilla casi extendida. Incliná el tronco desde la cadera, sin encorvarte.'],['flexor','Flexores de cadera','30 s por lado','Con una rodilla en el suelo sobre una colchoneta, llevá suavemente la pelvis hacia delante sin arquear la cintura.'],['glute','Glúteos','30 s por lado','Boca arriba, cruzá un tobillo sobre la rodilla contraria y acercá suavemente el muslo hacia el pecho.'],['adductor','Aductores','30 s','Sentado, juntá las plantas de los pies y dejá caer las rodillas sin empujarlas.']];
 // Vistas de técnica. Cada articulación se ubica en un plano de 180 × 160.
 const guides={
+ suave_chest:['Pecho','Sentate derecha','Abrí el pecho'],
+ suave_shoulder:['Hombro posterior','Elevá el brazo','Acercalo al pecho'],
+ suave_side:['Costado del tronco','Elevá un brazo','Inclinate al costado'],
+ suave_thigh:['Isquiotibiales','Sostené el muslo','Extendé la rodilla'],
+ suave_glute:['Glúteos y zona lumbar','Flexioná una rodilla','Acercala al pecho'],
  warm:['Entrada en calor','Trote suave','Paso alternado'],jump:['Salto vertical','Cargá las piernas','Extendé y saltá'],
  squat:['Sentadilla goblet','Carga al pecho','Bajá con control'],rdl:['Peso muerto rumano','Rodillas suaves','Cadera atrás'],
  lunge:['Zancada atrás','De pie','Paso atrás'],calf:['Gemelos de pie','Talones abajo','Talones arriba'],
@@ -224,6 +231,30 @@ function pose(id,b){
  L([12,151],[168,151],2,'#d6dbd8');
  let H=[80,82],S=[80,43],K=[81,113],A=[80,145];
  switch(id){
+ case 'suave_chest':case 'suave_shoulder':case 'suave_side':{
+  seat(80,112,false);
+  leg([84,105],[73,116],[71,145],[64,147],true);
+  leg([96,105],[107,116],[109,145],[116,147]);
+  let tilt=id==='suave_side'&&b;
+  body([90,104],tilt?[105,68]:[90,65],true);
+  if(id==='suave_chest'){
+   for(let j of [-1,1]){arm([90+j*10,67],[90+j*(b?30:15),b?76:89],[90+j*(b?52:19),b?81:108]);if(b)arrow(90+j*27,57,90+j*47,57)}
+  }else if(id==='suave_shoulder'){
+   arm([79,67],b?[102,70]:[57,69],b?[124,70]:[36,70]);
+   arm([101,67],b?[109,88]:[110,88],b?[96,71]:[109,109],true);
+   if(b)arrow(112,57,135,57)
+  }else{
+   arm(tilt?[115,74]:[100,66],tilt?[119,92]:[114,86],[114,108]);
+   arm(tilt?[96,65]:[79,67],tilt?[91,42]:[72,45],tilt?[104,25]:[73,23]);
+   if(b)arrow(114,23,135,40)
+  }break}
+ case 'suave_thigh':case 'suave_glute':{
+  mat();let h=[88,141],s=[45,141],ham=id==='suave_thigh';
+  leg(h,[122,142],[155,144],[157,133],true);body(h,s,false,[28,137]);
+  let k=ham?[86,107]:b?[67,114]:[94,108],a=ham?(b?[94,73]:[119,107]):b?[95,97]:[125,122];
+  leg(h,k,a,ham&&b?[104,72]:plus(a,7,-5));
+  arm(s,[65,134],mix(h,k,.66));
+  if(b)ham?arrow(126,96,110,71):arrow(78,86,54,102);break}
  case 'warm':case 'sprint':case 'rim':case 'jump':{
   let rim=id==='rim',flight=(id==='jump'||rim)&&b;
   if(rim){R(159,6,4,39,pad);L([136,31],[160,31],3,color);L([137,33],[142,47],1.6);L([157,33],[152,47],1.6);L([142,47],[152,47],1.6)}
@@ -367,8 +398,8 @@ function pose(id,b){
  return g
 }
 function frame(id){
- if(['bridge','hip','press','dead','hold','curl','plank','elong_glute'].includes(id))return '0 57 180 104';
- if(['elong_adductor','elong_flexor','ext','fem','chest','back','row','abd','seatedcalf'].includes(id))return '0 23 180 137';
+ if(['suave_thigh','suave_glute','bridge','hip','press','dead','hold','curl','plank','elong_glute'].includes(id))return '0 57 180 104';
+ if(['suave_chest','suave_shoulder','elong_adductor','elong_flexor','ext','fem','chest','back','row','abd','seatedcalf'].includes(id))return '0 23 180 137';
  return '0 0 180 160'
 }
 function panels(id){
@@ -380,7 +411,7 @@ function diagram(id){
  return '<button type="button" class="diagram" data-diagram="'+id+'" aria-label="Ampliar '+name+'. '+first+'. '+second+'."><span class="pair">'+panels(id)+'</span><span class="zoom"><svg class="ic" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>Ampliar movimiento</span></button>'
 }
 function zoomGuide(id){
- let [name]=guides[id],desc=ex[id]?.[1]||rx[id]?.[1]||[...mobility,...stretches].find(x=>id.endsWith('_'+x[0]))?.[3]||'';
+ let [name]=guides[id],desc=ex[id]?.[1]||rx[id]?.[1]||(id.startsWith('suave_')?recoveryStretches:[...mobility,...stretches]).find(x=>id.endsWith('_'+x[0]))?.[3]||'';
  show(name,'<div class="guide"><div class="pair">'+panels(id)+'</div><p>'+desc+'</p></div>')
 }
 
@@ -451,11 +482,18 @@ function weekView(){
  }).join('')
 }
 function fold(id,icon,title,sub,content,ready=false){
- return '<article class="'+(ready?'ready':'')+'"><details data-fold="'+id+'" '+(expanded.has(id)?'open':'')+'><summary><span class="num">'+(ready?ic('check'):icon)+'</span><div><h3>'+title+'</h3><small>'+sub+'</small></div>'+(guides[id]?'<svg class="mini" viewBox="'+frame(id)+'" aria-hidden="true">'+pose(id,true)+'</svg>':'')+ic('chev')+'</summary><div class="detail">'+content+'</div></details></article>'
+ return '<article class="'+(ready?'ready':'')+'"><details data-fold="'+id+'" '+(expanded.has(id)?'open':'')+'><summary><span class="num">'+(ready?ic('check'):icon)+'</span><div><h3>'+title+'</h3><small>'+sub+'</small></div>'+(guides[id]||id==='suave_'?'<svg class="mini" viewBox="'+frame(id==='suave_'?'suave_side':id)+'" aria-hidden="true">'+pose(id==='suave_'?'suave_side':id,true)+'</svg>':'')+ic('chev')+'</summary><div class="detail">'+content+'</div></details></article>'
 }
+const recoveryStretches=[
+ ['chest','Pecho','15 s','Sentada en una silla firme, separá la espalda del respaldo. Abrí los brazos hacia los costados y llevá los hombros un poco atrás. Mantené el pecho abierto sin arquear la cintura.'],
+ ['shoulder','Hombro posterior','20 s por lado','Sentada, cruzá un brazo a la altura del pecho. Con el otro, sujetalo por encima del codo y acercalo suavemente. Mantené el hombro lejos de la oreja.'],
+ ['side','Costado del tronco','15 s por lado','Sentada, apoyá una mano en la silla y llevá el otro brazo por encima de la cabeza. Inclinate al costado sin girar el torso ni levantar la cadera.'],
+ ['thigh','Isquiotibiales','20 s por pierna','Boca arriba, sostené un muslo por detrás con ambas manos. Con la otra pierna apoyada, extendé lentamente la rodilla elevada hasta sentir tensión suave. Dejá el pie relajado, sin tirar de los dedos.'],
+ ['glute','Glúteos y zona lumbar','20 s por pierna','Boca arriba, sostené por detrás un muslo y acercá la rodilla flexionada hacia el pecho. Mantené la cabeza y la otra pierna apoyadas. Evitá agarrarte del pie.']
+];
 function extra(r,items,prefix,title,desc){
  let count=items.filter(([id])=>r.checks[prefix+id]?.includes(0)).length;
- let rows=items.map(([id,name,dose,how])=>'<label class="item"><input type="checkbox" data-extra="'+prefix+id+'" '+(r.checks[prefix+id]?.includes(0)?'checked':'')+'><span><b>'+name+' · '+dose+'</b><small>'+how+'</small></span></label>'+diagram(prefix+id)).join('');
+ let rows=items.map(([id,name,dose,how])=>'<label class="item"><input type="checkbox" data-extra="'+prefix+id+'" '+(r.checks[prefix+id]?.includes(0)?'checked':'')+'><span><b>'+name+' · '+dose+'</b><small>'+how+'</small></span></label>'+diagram(prefix+id)+(prefix==='suave_'?'<button class="rest stretchTime" data-time="'+parseInt(dose)+'">'+ic('clock')+'Iniciar '+dose+'</button>':'')).join('');
  return fold(prefix,ic('leaf'),title,count+' de '+items.length+' movimientos','<p style="margin-bottom:12px">'+desc+'</p>'+rows,count===items.length)
 }
 function exercise(e,i,r){
@@ -481,6 +519,7 @@ function session(){
  let d=selected,t=type(d),r=rec(d),list=plan(d),isGym=gym(t),total=list.reduce((a,e)=>a+e.n,0),done=list.reduce((a,e)=>a+checked(r,e),0);
  const mob=()=>extra(r,mobility,'mob_','Movilidad dinámica','Después de entrar en calor y antes de saltar. Hacé los movimientos con control.');
  let left='<div class="row title"><div><div class="tag">'+(d===localToday()?'Hoy · ':'')+long(d)+'</div><h2>'+names()[t]+'</h2></div><button id="edit" data-action="edit">'+ic('pencil')+'Cambiar</button></div>';
+ if(recovery)left+='<button class="jumpstretch" data-action="stretch">'+ic('leaf')+'Ver elongación · 5 movimientos '+ic('chev')+'</button>';
  if(isGym){
  const choose=recovery&&weekNo(d)>1?'<label class="level">Volumen de hoy<select id="dose">'+Array.from({length:weekNo(d)},(_,i)=>'<option value="'+(i+1)+'" '+(doseWeek(d)===i+1?'selected':'')+'>Semana '+(i+1)+(i+1===weekNo(d)?' · actual':' · repetir')+'</option>').join('')+'</select></label>':'';
  left+='<div class="tip">'+advice(d,r)+choose+'<label class="box"><input type="checkbox" id="light" '+(r.light?'checked':'')+'>'+(recovery?'Reducir a una serie por ejercicio':'Ajustar por fatiga o básquet intenso')+'</label></div>';
@@ -492,6 +531,7 @@ function session(){
  left+='<div class="panel"><h3 class="line">'+ic(t==='R'?'moon':'ball')+(t==='R'?'Día libre':t==='K'?'Trabajo de cancha':'Medición de alcance')+'</h3><p>'+message+'</p><label class="box"><input type="checkbox" id="daydone" '+(r.done?'checked':'')+'>Marcar día realizado</label>'+(next<=end?'<button class="next" data-day="'+next+'"><span><small>Próxima sesión · '+upper(short(next))+'</small>'+names()[type(next)]+' · '+(type(next)==='E'?'Test':plan(next).length+' ejercicios')+'</span>'+ic('go')+'</button>':'')+'</div>';
  if(t==='K')left+=mob()
  }
+ if(recovery)left+=extra(r,recoveryStretches,'suave_',isGym?'Elongación final':'Elongación opcional','4–5 minutos con las pausas. '+(isGym?'Al terminar, ':'Si querés, después de entrar en calor, ')+'hacé una vuelta sin rebotes. Respirá normalmente y buscá tensión suave, sin dolor. Evitá presionar el dedo. Repetí el reloj para el otro lado cuando corresponda. Este bloque se registra aparte.');
  if(!recovery&&t!=='E')left+=extra(r,stretches,'elong_','Elongación'+(t==='R'?' opcional':' final'),'7–10 minutos. Una vez por lado, sin rebotes ni dolor. Este bloque se registra aparte.');
  let count=Object.keys(data).filter(k=>gym(type(k))&&complete(k)).length;
  let right='<aside><div class="panel"><h3 class="line">'+ic('gym')+'Tu semana</h3><p>'+phase(d)+' · Semana '+weekNo(d)+'</p><p class="muted">'+(recovery?'Dejá al menos 48 h entre sesiones. Avanzá solo si el pie está como de costumbre al día siguiente.':'Separá A y B entre 48 y 72 h. Reservá al menos un día de descanso.')+'</p><div class="btns"><button class="outline" data-action="plan">Ver progresión '+ic('go')+'</button></div></div><div class="panel"><h3 class="line">'+ic('note')+'<label for="notes" style="font:inherit">Notas del día</label></h3><textarea id="notes" placeholder="'+(recovery?'Esfuerzo, molestias y respuesta del pie al día siguiente…':'Energía, altura de salto, sensaciones…')+'">'+esc(r.notes)+'</textarea><small>'+count+' sesiones de gimnasio completas en el plan</small></div></aside>';
@@ -565,9 +605,14 @@ function tick(){
  $('remain').textContent=sec?Math.floor(sec/60)+':'+pad(sec%60):'¡Listo!';
  if(!sec)finishAt=0
 }
-function clock(seconds){finishAt=Date.now()+seconds*1000;$('timer').hidden=false;$('timer').innerHTML=ic('clock')+' Descanso <b id="remain"></b><button data-action="stop" aria-label="Cerrar reloj">'+ic('close')+'</button>';tick()}
+function clock(seconds,stretch=false){finishAt=Date.now()+seconds*1000;$('timer').hidden=false;$('timer').innerHTML=ic('clock')+(stretch?' Elongación ':' Descanso ')+'<b id="remain"></b><button data-action="stop" aria-label="Cerrar reloj">'+ic('close')+'</button>';tick()}
 setInterval(tick,250);
-const actions={plan:planInfo,edit,backup,export:download,import:()=>$('upload').click(),stop:stopClock,start:()=>dateDialog(true),newStart:()=>acceptDate(true),pickDay:()=>acceptDate(false)};
+function jumpStretch(){
+ let block=document.querySelector('[data-fold="suave_"]');
+ if(!block)return;
+ block.open=true;expanded.add('suave_');block.scrollIntoView({block:'start'})
+}
+const actions={stretch:jumpStretch,plan:planInfo,edit,backup,export:download,import:()=>$('upload').click(),stop:stopClock,start:()=>dateDialog(true),newStart:()=>acceptDate(true),pickDay:()=>acceptDate(false)};
 $('prev').onclick=()=>go(add(selected,-7));$('next').onclick=()=>go(add(selected,7));$('today').onclick=()=>go(localToday());
 $('history').onclick=historyView;$('copy').onclick=backup;$('pick').onclick=()=>dateDialog(false);$('endModal').onclick=()=>$('modal').close();
 document.addEventListener('click',ev=>{
@@ -579,7 +624,7 @@ document.addEventListener('click',ev=>{
  if(a.type){if(type(selected)!==a.type)update(r=>{r.type=a.type;r.done=false});$('modal').close();expanded.clear();render()}
  if(a.all){let e=plan(selected).find(ex=>ex.id===a.all);if(e){expanded.add(e.id);update(r=>r.checks[e.id]=checked(r,e)===e.n?[]:Array.from({length:e.n},(_,j)=>j));render()}}
  if(a.action)actions[a.action]();
- if(a.time)clock(+a.time)
+ if(a.time)clock(+a.time,b.classList.contains('stretchTime'))
 });
 document.addEventListener('input',ev=>{
  let el=ev.target,a=el.dataset;
